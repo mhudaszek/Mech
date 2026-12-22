@@ -1200,7 +1200,10 @@ baRange.addEventListener("input", () => { baTouched = true; setBA(+baRange.value
     setBA(posFrom(e));
   });
   const end = e => { if (e.pointerId !== id) return; if (drag && !decided && e.type === "pointerup"){ baTouched = true; setBA(posFrom(e)); } drag = false; id = null; ba.classList.remove("is-drag"); setTimeout(cursorApi.refresh, 0); };
-  ba.addEventListener("pointerup", end); ba.addEventListener("pointercancel", end); ba.addEventListener("lostpointercapture", end);
+  ba.addEventListener("pointerup", end); ba.addEventListener("pointercancel", end);
+  // tylko utrata przechwycenia przez SAM suwak kończy przeciąganie — to samo zdarzenie z elementu w środku
+  // (np. zdjęcia, które na dotyku trzymało palec jako pierwsze) dociera tu i wcześniej przerywało ruch
+  ba.addEventListener("lostpointercapture", e => { if (e.target === ba) end(e); });
 })();
 new IntersectionObserver((es, o) => es.forEach(e => {
   if (!e.isIntersecting || reduce) return; o.disconnect();
